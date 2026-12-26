@@ -404,3 +404,90 @@
         padding: 18px 20px !important;
     }
 }
+
+
+/* RESULTADO VERSION CORTA - TARJETAS Y BOTONES ANIMADOS */
+#imparable-onboarding-root .onboarding-day-card {
+    background: #ffffff !important;
+    color: #0a1f44 !important;
+    border-radius: 12px !important;
+    padding: 18px 22px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25) !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+    text-align: left !important;
+}
+#imparable-onboarding-root .onboarding-day-card:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35) !important;
+}
+#imparable-onboarding-root .onboarding-day-badge {
+    font-weight: 800 !important;
+    font-size: 0.82rem !important;
+    padding: 7px 14px !important;
+    border-radius: 8px !important;
+    white-space: nowrap !important;
+    color: #ffffff !important;
+}
+#imparable-onboarding-root .onboarding-offer-card {
+    background: #ffffff !important;
+    color: #0a1f44 !important;
+    border-radius: 16px !important;
+    padding: 30px 26px !important;
+    text-align: center !important;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4) !important;
+    transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+    margin-bottom: 20px !important;
+}
+#imparable-onboarding-root .onboarding-offer-card:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.5) !important;
+}
+@keyframes onboarding-btn-pulse {
+    0% { box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4); transform: scale(1); }
+    50% { box-shadow: 0 10px 30px rgba(255, 152, 0, 0.7); transform: scale(1.02); }
+    100% { box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4); transform: scale(1); }
+}
+#imparable-onboarding-root .onboarding-btn-primary {
+    display: block !important;
+    width: 100% !important;
+    background: #ff9800 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    font-size: 1.08rem !important;
+    padding: 18px 26px !important;
+    border-radius: 50px !important;
+    text-decoration: none !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+    animation: onboarding-btn-pulse 2.2s infinite ease-in-out !important;
+    transition: background 0.2s ease, transform 0.2s ease !important;
+}
+#imparable-onboarding-root .onboarding-btn-primary:hover {
+    background: #e68900 !important;
+    transform: translateY(-2px) !important;
+}
+#imparable-onboarding-root .onboarding-btn-whatsapp {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 360px !important;
+    background: #25D366 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 1rem !important;
+    padding: 15px 24px !important;
+    border-radius: 50px !important;
+    text-decoration: none !important;
+    box-shadow: 0 8px 22px rgba(37, 211, 102, 0.35) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    margin-top: 8px !important;
+}
+#imparable-onboarding-root .onboarding-btn-whatsapp:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 12px 28px rgba(37, 211, 102, 0.5) !important;
+}

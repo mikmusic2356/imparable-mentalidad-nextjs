@@ -61,6 +61,118 @@ export default function Mentoria() {
   // 5. Lightbox Modal state for testimonial captures
   const [selectedImage, setSelectedImage] = useState(null);
 
+  // 6. Hotmart URL with UTM parameter preservation
+  const [hotmartUrl, setHotmartUrl] = useState("https://go.hotmart.com/C100717660P?dp=1");
+
+  // 7. Countdown timer to 24/01/2027 23:59 (America/Bogota, UTC-5)
+  const [countdown, setCountdown] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    isClosed: false,
+  });
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      // Preserve UTM parameters for Hotmart
+      const params = new URLSearchParams(window.location.search);
+      const utmKeys = ["utm_source", "utm_campaign", "utm_content", "utm_medium", "utm_term"];
+      const hotmartBase = new URL("https://go.hotmart.com/C100717660P?dp=1");
+      utmKeys.forEach((key) => {
+        const val = params.get(key);
+        if (val) hotmartBase.searchParams.set(key, val);
+      });
+      setHotmartUrl(hotmartBase.toString());
+
+      // Meta Pixel ViewContent event
+      if (typeof window.fbq === "function") {
+        window.fbq("track", "ViewContent", {
+          content_name: "Mentoría Del Miedo a la Acción",
+          currency: "USD",
+          value: 44.83,
+        });
+      }
+    }
+
+    const targetDate = new Date("2027-01-24T23:59:59-05:00").getTime();
+    const updateTimer = () => {
+      const now = Date.now();
+      const diff = targetDate - now;
+      if (diff <= 0) {
+        setCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0, isClosed: true });
+        return;
+      }
+      setCountdown({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((diff / (1000 * 60)) % 60),
+        seconds: Math.floor((diff / 1000) % 60),
+        isClosed: false,
+      });
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const renderCountdown = () => {
+    if (countdown.isClosed) {
+      return (
+        <div style={{
+          background: "rgba(233, 30, 99, 0.15)",
+          border: "1px solid #E91E63",
+          borderRadius: "8px",
+          padding: "14px 20px",
+          maxWidth: "600px",
+          margin: "15px auto",
+          color: "#fcf9f8",
+          fontWeight: "700",
+          fontSize: "1.05rem"
+        }}>
+          Inscripciones cerradas · Escríbenos por WhatsApp para el próximo grupo
+        </div>
+      );
+    }
+    const pad = (n) => String(n).padStart(2, "0");
+    return (
+      <div style={{ display: "flex", justifyContent: "center", gap: "12px", margin: "20px auto", flexWrap: "wrap" }}>
+        {[
+          { label: "Días", value: pad(countdown.days) },
+          { label: "Horas", value: pad(countdown.hours) },
+          { label: "Min", value: pad(countdown.minutes) },
+          { label: "Seg", value: pad(countdown.seconds) },
+        ].map((item) => (
+          <div key={item.label} style={{
+            background: "rgba(255, 255, 255, 0.08)",
+            border: "1px solid rgba(255, 255, 255, 0.2)",
+            borderRadius: "8px",
+            padding: "10px 16px",
+            minWidth: "72px",
+            textAlign: "center"
+          }}>
+            <div style={{ fontSize: "1.8rem", fontWeight: "900", color: "#ffcc00", lineHeight: 1.1 }}>{item.value}</div>
+            <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "1px", color: "#fcf9f8", marginTop: "4px" }}>{item.label}</div>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  const renderGuaranteeSeal = (darkText = false) => (
+    <p style={{
+      fontSize: "0.9rem",
+      color: darkText ? "#0a1f44" : "#fcf9f8",
+      fontWeight: "600",
+      margin: "10px auto 0 auto",
+      opacity: 0.9,
+      textAlign: "center"
+    }}>
+      🔒 Garantía de 21 días: si no te sirve, te devolvemos el 100 %.
+    </p>
+  );
+
   return (
     <div className="mentoria-page-container">
       {/* 1. HERO SECTION */}
@@ -69,13 +181,24 @@ export default function Mentoria() {
           <h1 style={{ textTransform: "none", color: "#0a1f44", fontSize: "3.2rem" }}>
             ¿Sabes lo que tienes que hacer, pero sigues sin hacerlo?
           </h1>
+
+          <p style={{
+            fontSize: "1.2rem",
+            lineHeight: "1.6",
+            color: "#E91E63",
+            maxWidth: "820px",
+            margin: "16px auto 12px auto",
+            fontWeight: "600"
+          }}>
+            Si vives mentalmente agotad@ y postergando lo que sabes que te haría bien, no es falta de fuerza de voluntad: es miedo funcionando en automático. Y se entrena.
+          </p>
           
           <p style={{ 
             fontSize: "1.3rem", 
             lineHeight: "1.6", 
             color: "#0a1f44", 
             maxWidth: "850px", 
-            margin: "20px auto 40px auto", 
+            margin: "12px auto 40px auto", 
             fontWeight: "500" 
           }}>
             En 5 días entrenas tu mente para reconocer lo que te frena y dar tu primer paso, con acompañamiento diario por WhatsApp
@@ -125,10 +248,27 @@ export default function Mentoria() {
             }}></div>
           </div>
 
-          <div style={{ marginTop: "20px", marginBottom: "30px" }}>
+          <div style={{ marginTop: "20px", marginBottom: "30px", display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
             <a href="#compra" className="cta-yellow-btn">
               Quiero unirme a la mentoría
             </a>
+            <div style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              background: "#0a1f44",
+              color: "#fcf9f8",
+              padding: "10px 22px",
+              borderRadius: "50px",
+              fontSize: "0.95rem",
+              fontWeight: "700",
+              border: "2px solid #ffcc00",
+              boxShadow: "0 6px 18px rgba(10, 31, 68, 0.15)",
+              letterSpacing: "0.3px"
+            }}>
+              <span>📅</span>
+              <span>Grupo de enero · Inicia el lunes 25 de enero · Solo 20 cupos</span>
+            </div>
           </div>
         </div>
       </section>
@@ -150,11 +290,11 @@ export default function Mentoria() {
             border: "1px solid rgba(255, 255, 255, 0.1)"
           }}>
             <ul style={{ listStyle: "none", padding: 0 }}>
+              <li style={{ marginBottom: "15px", fontSize: "1.2rem", color: "#fcf9f8" }}>👉 Vives cansad@ aunque duermas, porque tu mente nunca descansa.</li>
               <li style={{ marginBottom: "15px", fontSize: "1.2rem", color: "#fcf9f8" }}>👉 Sobrepiensas constantemente.</li>
               <li style={{ marginBottom: "15px", fontSize: "1.2rem", color: "#fcf9f8" }}>👉 Tomas decisiones desde el miedo.</li>
               <li style={{ marginBottom: "15px", fontSize: "1.2rem", color: "#fcf9f8" }}>👉 Sabes qué hacer pero no logras actuar.</li>
               <li style={{ marginBottom: "15px", fontSize: "1.2rem", color: "#fcf9f8" }}>👉 Vuelves una y otra vez al mismo lugar.</li>
-              <li style={{ marginBottom: "15px", fontSize: "1.2rem", color: "#fcf9f8" }}>👉 Tu mente nunca descansa.</li>
               <li style={{ marginBottom: "0px", fontSize: "1.2rem", color: "#fcf9f8" }}>👉 Sientes que has intentado cambiar muchas veces sin lograrlo.</li>
             </ul>
           </div>
@@ -171,30 +311,21 @@ export default function Mentoria() {
           </p>
 
           <div className="social-proof">
-            <h2 className="big-numbers animate-pulse-urgency" style={{ textTransform: "none", fontSize: "clamp(1.8rem, 7vw, 3.5rem)", margin: "20px auto", maxWidth: "90%" }}>
-              ¡EXTENDEMOS OFERTA!
+            <h2 className="big-numbers" style={{ textTransform: "none", fontSize: "clamp(1.8rem, 6vw, 3.2rem)", margin: "20px auto", maxWidth: "90%", lineHeight: "1.15" }}>
+              GRUPO DE ENERO
+              <br />
+              <span style={{ color: "#ffcc00" }}>SOLO 20 CUPOS</span>
             </h2>
-            <p className="last-chance">👉 Si estás leyendo esto y el botón aún está activo... es porque todavía estás a tiempo.</p>
+            <p className="last-chance">Inicia el lunes 25 de enero. Inscripciones abiertas hasta el domingo 24 de enero a las 11:59 p. m. (hora Colombia).</p>
           </div>
 
-          <div style={{
-            background: "rgba(255, 255, 255, 0.08)",
-            border: "1px solid rgba(255, 255, 255, 0.15)",
-            borderRadius: "8px",
-            padding: "20px 25px",
-            maxWidth: "700px",
-            margin: "25px auto 20px auto",
-            textAlign: "center"
-          }}>
-            <p style={{ fontSize: "1.15rem", color: "#fcf9f8", lineHeight: "1.6", margin: 0, fontWeight: "500" }}>
-              Grupos de 20 personas. Limito los cupos para poder leer y responder a cada participante dentro del grupo. El grupo empieza cuando se completan los 20 cupos. Entre antes te inscribas, antes empezamos.
-            </p>
-          </div>
+          {renderCountdown()}
 
           <div style={{ marginTop: "20px" }}>
-            <a href="https://go.hotmart.com/C100717660P?dp=1" target="_blank" rel="noopener noreferrer" className="cta-yellow-btn">
+            <a href={hotmartUrl} target="_blank" rel="noopener noreferrer" className="cta-yellow-btn">
               QUIERO PASAR DEL MIEDO A LA ACCIÓN
             </a>
+            {renderGuaranteeSeal(false)}
           </div>
 
           <div className="payment-strip" style={{ marginBottom: "20px", background: "transparent", boxShadow: "none" }}>
@@ -237,8 +368,124 @@ export default function Mentoria() {
               <li style={{ padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.08)", fontSize: "1.15rem", color: "#fcf9f8" }}>📝 Ejercicios prácticos.</li>
               <li style={{ padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.08)", fontSize: "1.15rem", color: "#fcf9f8" }}>💡 Reflexiones guiadas.</li>
               <li style={{ padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.08)", fontSize: "1.15rem", color: "#fcf9f8" }}>👥 Comunidad privada.</li>
-              <li style={{ padding: "12px 0", fontSize: "1.15rem", color: "#fcf9f8" }}>✨ Encuentro final en vivo.</li>
+              <li style={{ padding: "12px 0", fontSize: "1.15rem", color: "#fcf9f8" }}>✨ Encuentro final en vivo por Google Meet el viernes 29 de enero a las 8:00 p. m. (queda grabado para que lo veas cuando puedas).</li>
             </ul>
+            <p style={{ marginTop: "18px", marginBottom: 0, fontSize: "1.05rem", fontWeight: "700", color: "#ffcc00", textAlign: "center" }}>
+              5 días · 1 hora diaria · desde tu celular
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* NUEVA SECCIÓN: EL PROGRAMA DÍA POR DÍA */}
+      <section style={{ padding: "70px 20px", background: "#fcf9f8", borderBottom: "1px solid #e2e8f0" }}>
+        <div className="container" style={{ maxWidth: "1050px", margin: "0 auto" }}>
+          <h2 className="section-title" style={{ color: "#0a1f44", marginBottom: "12px", textAlign: "center" }}>
+            Así son tus 5 días de entrenamiento
+          </h2>
+          <p style={{ textAlign: "center", color: "#555", fontSize: "1.1rem", maxWidth: "680px", margin: "0 auto 40px auto" }}>
+            Un paso a paso práctico para transformar el miedo en acción consciente.
+          </p>
+
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gap: "24px",
+            marginBottom: "35px"
+          }}>
+            {[
+              {
+                day: "Día 1",
+                title: "El miedo no te bloquea... tú le estás dando el poder",
+                text: "Descubres qué miedo te ha estado gobernando y qué decisiones has evitado por él."
+              },
+              {
+                day: "Día 2",
+                title: "Activa tu Observador Consciente",
+                text: "Aprendes a mirar lo que piensas y sientes sin reaccionar en automático."
+              },
+              {
+                day: "Día 3",
+                title: "Entrena tu mente para que trabaje a tu favor",
+                text: "Detectas tus pensamientos saboteadores y los reemplazas por unos que te impulsen."
+              },
+              {
+                day: "Día 4",
+                title: "Tu miedo no es el enemigo, es el mensajero",
+                text: "Cambias tu relación con el miedo y escuchas lo que realmente te está diciendo."
+              },
+              {
+                day: "Día 5",
+                title: "El salto cuántico",
+                text: "Construyes tu identidad futura y tomas 3 decisiones no negociables. Encuentro final en vivo."
+              }
+            ].map((item, idx) => (
+              <div
+                key={item.day}
+                className="programa-dia-card"
+                style={{
+                  background: "#ffffff",
+                  borderRadius: "14px",
+                  padding: "26px 24px",
+                  border: "1px solid #e2e8f0",
+                  borderTop: `5px solid ${idx % 2 === 0 ? "#E91E63" : "#0a1f44"}`,
+                  boxShadow: "0 10px 25px rgba(10, 31, 68, 0.06)",
+                  transition: "transform 0.25s ease, box-shadow 0.25s ease",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "10px",
+                  textAlign: "left"
+                }}
+              >
+                <span style={{
+                  display: "inline-block",
+                  alignSelf: "flex-start",
+                  background: idx === 4 ? "#ffcc00" : "#0a1f44",
+                  color: idx === 4 ? "#0a1f44" : "#fcf9f8",
+                  fontWeight: "800",
+                  fontSize: "0.82rem",
+                  padding: "5px 14px",
+                  borderRadius: "50px",
+                  letterSpacing: "0.5px",
+                  textTransform: "uppercase"
+                }}>
+                  {item.day}
+                </span>
+                <h3 style={{
+                  fontSize: "1.15rem",
+                  fontWeight: "800",
+                  color: "#0a1f44",
+                  margin: "4px 0 0 0",
+                  lineHeight: "1.35"
+                }}>
+                  {item.title}
+                </h3>
+                <p style={{
+                  fontSize: "0.98rem",
+                  color: "#444",
+                  lineHeight: "1.55",
+                  margin: 0
+                }}>
+                  {item.text}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div style={{
+            background: "#0a1f44",
+            color: "#fcf9f8",
+            padding: "24px 30px",
+            borderRadius: "12px",
+            textAlign: "center",
+            maxWidth: "850px",
+            margin: "0 auto",
+            borderLeft: "5px solid #ffcc00",
+            boxShadow: "0 12px 30px rgba(10, 31, 68, 0.12)"
+          }}>
+            <p style={{ fontSize: "1.1rem", lineHeight: "1.6", margin: 0, fontWeight: "500" }}>
+              Al terminar los 5 días sabrás qué miedo te está frenando, tendrás tu propio plan para reprogramar tus pensamientos y habrás dado la primera acción que venías postergando.
+            </p>
           </div>
         </div>
       </section>
@@ -275,7 +522,7 @@ export default function Mentoria() {
       {/* BONOS LANZAMIENTO */}
       <section className="bonos-lanzamiento-exacto">
         <div className="container">
-          <div className="top-alert">⚠️ EXTENDEMOS LA OFERTA ⚠️</div>
+          <div className="top-alert">Bonos solo para quienes se inscriban al grupo de enero (hasta el 24 de enero)</div>
           <h1 className="main-bonos-title">BONOS DE LANZAMIENTO</h1>
 
           <div className="yellow-bar">
@@ -330,11 +577,12 @@ export default function Mentoria() {
             </div>
           </div>
 
-          <div className="cta-area-exact" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "15px" }}>
-            <a href="https://go.hotmart.com/C100717660P?dp=1" target="_blank" rel="noopener noreferrer" className="cta-yellow-exact">
+          <div className="cta-area-exact" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+            <a href={hotmartUrl} target="_blank" rel="noopener noreferrer" className="cta-yellow-exact">
               ¡QUIERO MI MENTORÍA + BONOS! ✔️
             </a>
-            <img src="/wp-content/uploads/2026/04/admin-ajax.webp" style={{ maxWidth: "280px", height: "auto" }} alt="Garantía de Satisfacción" />
+            {renderGuaranteeSeal(true)}
+            <img src="/wp-content/uploads/2026/04/admin-ajax.webp" style={{ maxWidth: "280px", height: "auto", marginTop: "5px" }} alt="Garantía de Satisfacción" />
           </div>
         </div>
       </section>
@@ -368,9 +616,12 @@ export default function Mentoria() {
             </div>
 
             {/* 3. Botón */}
-            <a href="https://go.hotmart.com/C100717660P?dp=1" target="_blank" rel="noopener noreferrer" className="cta-yellow-exact" style={{ maxWidth: "500px", width: "100%", textAlign: "center", display: "block" }}>
-              QUIERO PASAR DEL MIEDO A LA ACCIÓN ✔️
-            </a>
+            <div style={{ width: "100%", maxWidth: "500px", textAlign: "center" }}>
+              <a href={hotmartUrl} target="_blank" rel="noopener noreferrer" className="cta-yellow-exact" style={{ maxWidth: "500px", width: "100%", textAlign: "center", display: "block" }}>
+                QUIERO PASAR DEL MIEDO A LA ACCIÓN ✔️
+              </a>
+              {renderGuaranteeSeal(true)}
+            </div>
           </div>
         </div>
       </section>
@@ -410,8 +661,17 @@ export default function Mentoria() {
                 Hoy no estás comprando solamente una mentoría. Estás dando el primer paso dentro del Método Imparable®, un sistema de entrenamiento diseñado para ayudarte a gobernar tu mente y construir una vida dirigida por tus decisiones, no por tus automatismos.
               </p>
 
-              <div style={{ fontSize: "2.5rem", fontWeight: "900", color: "#E91E63", margin: "10px 0 5px 0" }}>
-                Inversión: $44,83 USD
+              <p style={{ fontSize: "0.95rem", fontWeight: "700", color: "#0a1f44", margin: "0 0 8px 0" }}>
+                Grupo de enero · Inicia el lunes 25 de enero · Cierra el domingo 24
+              </p>
+
+              <div style={{ margin: "12px 0 8px 0" }}>
+                <div style={{ fontSize: "1.15rem", fontWeight: "700", color: "#0a1f44", marginBottom: "2px" }}>
+                  $150.122 COP
+                </div>
+                <div style={{ fontSize: "2.4rem", fontWeight: "900", color: "#E91E63", lineHeight: "1.15" }}>
+                  Inversión: $44,83 USD
+                </div>
               </div>
               <p style={{ fontSize: "1.2rem", fontWeight: "700", color: "#0a1f44", margin: "0 0 15px 0" }}>
                 Grupos de 20 personas.
@@ -444,9 +704,13 @@ export default function Mentoria() {
               </div>
 
               <div className="final-cta-box" style={{ marginTop: "20px" }}>
-                <a href="https://go.hotmart.com/C100717660P?dp=1" target="_blank" rel="noopener noreferrer" className="btn-buy-final">
+                <a href={hotmartUrl} target="_blank" rel="noopener noreferrer" className="btn-buy-final">
                   ¡QUIERO EMPEZAR MI ENTRENAMIENTO! ✔️
                 </a>
+                {renderGuaranteeSeal(true)}
+                <p style={{ fontSize: "0.95rem", fontWeight: "700", color: "#E91E63", marginTop: "8px", marginBottom: 0, textAlign: "center" }}>
+                  Cupos disponibles: [X] de 20
+                </p>
               </div>
             </div>
           </div>
@@ -538,6 +802,40 @@ export default function Mentoria() {
                 </button>
               </div>
             </div>
+
+            {/* Keila */}
+            <div className="testimonio-card">
+              <div className="testimonio-header">
+                <h3 className="testimonio-name">Keila</h3>
+                <p className="testimonio-role">Participante de la mentoría</p>
+              </div>
+              <p className="testimonio-quote">
+                &ldquo;Hoy reconfirmé que es mejor hacerlo con miedo que arrepentirme por el hubiera. El escenario mental versus el real no era como lo dibujaba el miedo.&rdquo;
+              </p>
+              <div className="testimonio-capture-container">
+                <div className="testimonio-capture-wrap" onClick={() => setSelectedImage("/testimonio.jpeg")}>
+                  <img
+                    src="/testimonio.jpeg"
+                    alt="Captura testimonio Keila"
+                    className="testimonio-capture-img"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedImage("/testimonio.jpeg")}
+                  className="btn-ver-captura"
+                >
+                  🔍 Ver captura ampliada
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ marginTop: "40px", textAlign: "center" }}>
+            <a href={hotmartUrl} target="_blank" rel="noopener noreferrer" className="cta-yellow-btn">
+              QUIERO PASAR DEL MIEDO A LA ACCIÓN
+            </a>
+            {renderGuaranteeSeal(true)}
           </div>
         </div>
       </section>
@@ -577,9 +875,10 @@ export default function Mentoria() {
               <p style={{ fontSize: "1.1rem", marginBottom: "20px", opacity: 0.9 }}>o comenzar el entrenamiento que puede cambiar la forma en que diriges tu vida.</p>
               <p style={{ fontSize: "1.15rem", fontWeight: "700", marginBottom: "5px" }}>Bienvenido al Método Imparable®.</p>
               <p style={{ fontSize: "1.1rem", fontStyle: "italic", marginBottom: "25px", color: "#E91E63", fontWeight: "600" }}>Quien gobierna su mente, gobierna su vida.</p>
-              <a href="https://go.hotmart.com/C100717660P?dp=1" target="_blank" rel="noopener noreferrer" className="cta-yellow-exact" style={{ display: "inline-block", width: "auto", padding: "12px 25px", fontSize: "1.1rem" }}>
+              <a href={hotmartUrl} target="_blank" rel="noopener noreferrer" className="cta-yellow-exact" style={{ display: "inline-block", width: "auto", padding: "12px 25px", fontSize: "1.1rem" }}>
                 🔘 QUIERO EMPEZAR MI ENTRENAMIENTO
               </a>
+              {renderGuaranteeSeal(false)}
             </div>
           </div>
         </div>
@@ -675,11 +974,15 @@ export default function Mentoria() {
               },
               {
                 q: "¿Qué pasa si no puedo asistir a las sesiones en vivo?",
-                a: "Las sesiones y el material quedarán grabados y tendrás acceso para repasarlos durante el tiempo asignado."
+                a: "Los audios y guías diarias los recibes por WhatsApp para hacerlos a tu ritmo. El encuentro final es en vivo el viernes 29 de enero y queda grabado."
               },
               {
                 q: "¿Cuándo empiezo?",
-                a: "El grupo inicia cuando se completen los 20 cupos. Al inscribirte, te aviso por WhatsApp la fecha exacta de inicio. Si el grupo no se completa en 10 días, empezamos igual con quienes estén inscritos."
+                a: "El grupo de enero inicia el lunes 25 de enero de 2027. Las inscripciones cierran el domingo 24 a las 11:59 p. m. Al inscribirte recibes por WhatsApp la bienvenida y el acceso."
+              },
+              {
+                q: "¿Y si no tengo tiempo?",
+                a: "Es una hora al día durante 5 días, desde tu celular. Si ese día no puedes, lo recuperas con la grabación y los audios."
               },
               {
                 q: "¿Tiene alguna garantía?",
@@ -785,12 +1088,15 @@ export default function Mentoria() {
           </div>
 
           <p style={{ fontSize: "1.3rem", fontWeight: "700", color: "#fcf9f8", margin: "30px 0 5px 0" }}>Bienvenido al Método Imparable®.</p>
-          <p style={{ fontSize: "1.2rem", color: "#E91E63", fontStyle: "italic", marginBottom: "30px" }}>Quien gobierna su mente, gobierna su vida.</p>
+          <p style={{ fontSize: "1.2rem", color: "#E91E63", fontStyle: "italic", marginBottom: "20px" }}>Quien gobierna su mente, gobierna su vida.</p>
+
+          {renderCountdown()}
 
           <div className="final-button-box">
-            <a href="https://go.hotmart.com/C100717660P?dp=1" target="_blank" rel="noopener noreferrer" className="btn-yellow-huge">
+            <a href={hotmartUrl} target="_blank" rel="noopener noreferrer" className="btn-yellow-huge">
               🔘 QUIERO EMPEZAR MI ENTRENAMIENTO
             </a>
+            {renderGuaranteeSeal(false)}
           </div>
 
           <p className="final-last-warning">Cada día que postergas, tu mente fortalece el miedo. Hoy puedes cambiarlo.</p>
@@ -827,6 +1133,34 @@ export default function Mentoria() {
       <footer style={{ textAlign: "center", padding: "30px", background: "#0a1f44", color: "#fcf9f8" }}>
         <p>&copy; {new Date().getFullYear()} Imparable Mentalidad. Todos los derechos reservados.</p>
       </footer>
+
+      {/* BOTÓN FLOTANTE DE WHATSAPP */}
+      <a
+        href="https://wa.me/?text=Hola%20Duly%2C%20tengo%20dudas%20sobre%20la%20mentor%C3%ADa%20Del%20Miedo%20a%20la%20Acci%C3%B3n."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Escribir por WhatsApp"
+        style={{
+          position: "fixed",
+          bottom: "20px",
+          right: "20px",
+          zIndex: 9998,
+          backgroundColor: "#25D366",
+          color: "#ffffff",
+          borderRadius: "50px",
+          padding: "12px 20px",
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          fontWeight: "700",
+          fontSize: "0.95rem",
+          boxShadow: "0 8px 24px rgba(37, 211, 102, 0.4)",
+          textDecoration: "none",
+        }}
+      >
+        <span>💬</span>
+        <span>¿Dudas? Escríbenos</span>
+      </a>
     </div>
   );
 }
