@@ -61,6 +61,17 @@ export default function Mentoria() {
   // 5. Lightbox Modal state for testimonial captures
   const [selectedImage, setSelectedImage] = useState(null);
 
+  // 5b. Testimonials carousel state + auto-slide
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [testimonialTouchX, setTestimonialTouchX] = useState(null);
+
+  useEffect(() => {
+    const tInterval = setInterval(() => {
+      setActiveTestimonial((prev) => (prev === 3 ? 0 : prev + 1));
+    }, 4500);
+    return () => clearInterval(tInterval);
+  }, []);
+
   // 6. Hotmart URL with UTM parameter preservation
   const [hotmartUrl, setHotmartUrl] = useState("https://go.hotmart.com/C100717660P?dp=1");
 
@@ -667,7 +678,7 @@ export default function Mentoria() {
 
               <div style={{ margin: "12px 0 8px 0" }}>
                 <div style={{ fontSize: "1.15rem", fontWeight: "700", color: "#0a1f44", marginBottom: "2px" }}>
-                  $150.122 COP
+                  $158.000 COP
                 </div>
                 <div style={{ fontSize: "2.4rem", fontWeight: "900", color: "#E91E63", lineHeight: "1.15" }}>
                   Inversión: $44,83 USD
@@ -709,7 +720,7 @@ export default function Mentoria() {
                 </a>
                 {renderGuaranteeSeal(true)}
                 <p style={{ fontSize: "0.95rem", fontWeight: "700", color: "#E91E63", marginTop: "8px", marginBottom: 0, textAlign: "center" }}>
-                  Cupos disponibles: [X] de 20
+                  Solo 20 cupos
                 </p>
               </div>
             </div>
@@ -717,119 +728,154 @@ export default function Mentoria() {
         </div>
       </section>
 
-      {/* TESTIMONIOS */}
+      {/* TESTIMONIOS (CARRUSEL) */}
       <section className="testimonios-section">
         <div className="container">
           <h2 className="testimonios-title">LO QUE DICEN QUIENES YA PASARON POR LA MENTORÍA</h2>
-          <div className="testimonios-grid">
-            {/* Dignora */}
-            <div className="testimonio-card">
-              <div className="testimonio-header">
-                <h3 className="testimonio-name">Dignora</h3>
-                <p className="testimonio-role">Participante de la mentoría</p>
-              </div>
-              <p className="testimonio-quote">
-                &ldquo;Segura porque poseo el conocimiento para trabajar en las cosas que antes no me atrevía. Tranquila porque sé cómo respirar y bloquear mentalmente esas emociones.&rdquo;
-              </p>
-              <div className="testimonio-capture-container">
-                <div className="testimonio-capture-wrap" onClick={() => setSelectedImage("/testimonio_dignora.jpeg")}>
-                  <img
-                    src="/testimonio_dignora.jpeg"
-                    alt="Captura testimonio Dignora"
-                    className="testimonio-capture-img"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedImage("/testimonio_dignora.jpeg")}
-                  className="btn-ver-captura"
-                >
-                  🔍 Ver captura ampliada
-                </button>
-              </div>
-            </div>
 
-            {/* Zuly Rotavista */}
-            <div className="testimonio-card">
-              <div className="testimonio-header">
-                <h3 className="testimonio-name">Zuly Rotavista</h3>
-                <p className="testimonio-role">Participante de la mentoría</p>
-              </div>
-              <p className="testimonio-quote">
-                &ldquo;Gracias a esta mentoría pude tener autocontrol de mis miedos, ya no me limito. Sé que cuando aparezcan, respiraré profundo y seguiré adelante.&rdquo;
-              </p>
-              <div className="testimonio-capture-container">
-                <div className="testimonio-capture-wrap" onClick={() => setSelectedImage("/testimonio_zuly.jpeg")}>
-                  <img
-                    src="/testimonio_zuly.jpeg"
-                    alt="Captura testimonio Zuly Rotavista"
-                    className="testimonio-capture-img"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedImage("/testimonio_zuly.jpeg")}
-                  className="btn-ver-captura"
-                >
-                  🔍 Ver captura ampliada
-                </button>
-              </div>
-            </div>
+          {(() => {
+            const testimoniosList = [
+              {
+                name: "Dignora",
+                role: "Participante de la mentoría",
+                quote: "“Segura porque poseo el conocimiento para trabajar en las cosas que antes no me atrevía. Tranquila porque sé cómo respirar y bloquear mentalmente esas emociones.”",
+                img: "/testimonio_dignora.jpeg",
+                alt: "Captura testimonio Dignora"
+              },
+              {
+                name: "Zuly Rotavista",
+                role: "Participante de la mentoría",
+                quote: "“Gracias a esta mentoría pude tener autocontrol de mis miedos, ya no me limito. Sé que cuando aparezcan, respiraré profundo y seguiré adelante.”",
+                img: "/testimonio_zuly.jpeg",
+                alt: "Captura testimonio Zuly Rotavista"
+              },
+              {
+                name: "Cristina",
+                role: "Participante de la mentoría",
+                quote: "“Reconocí ese pensamiento de ‘qué pensarán los demás’ y lo bloqueé automáticamente. Hoy no me dejé dominar por la mente, y para mí ya es un paso enorme.”",
+                img: "/testimonio_cristina.jpeg",
+                alt: "Captura testimonio Cristina"
+              },
+              {
+                name: "Keila",
+                role: "Participante de la mentoría",
+                quote: "“Hoy reconfirmé que es mejor hacerlo con miedo que arrepentirme por el hubiera. El escenario mental versus el real no era como lo dibujaba el miedo.”",
+                img: "/testimonio.jpeg",
+                alt: "Captura testimonio Keila"
+              }
+            ];
+            const current = testimoniosList[activeTestimonial];
+            const prevSlide = () => setActiveTestimonial((prev) => (prev === 0 ? testimoniosList.length - 1 : prev - 1));
+            const nextSlide = () => setActiveTestimonial((prev) => (prev === testimoniosList.length - 1 ? 0 : prev + 1));
 
-            {/* Cristina */}
-            <div className="testimonio-card">
-              <div className="testimonio-header">
-                <h3 className="testimonio-name">Cristina</h3>
-                <p className="testimonio-role">Participante de la mentoría</p>
-              </div>
-              <p className="testimonio-quote">
-                &ldquo;Reconocí ese pensamiento de &lsquo;qué pensarán los demás&rsquo; y lo bloqueé automáticamente. Hoy no me dejé dominar por la mente, y para mí ya es un paso enorme.&rdquo;
-              </p>
-              <div className="testimonio-capture-container">
-                <div className="testimonio-capture-wrap" onClick={() => setSelectedImage("/testimonio_cristina.jpeg")}>
-                  <img
-                    src="/testimonio_cristina.jpeg"
-                    alt="Captura testimonio Cristina"
-                    className="testimonio-capture-img"
-                  />
+            return (
+              <div
+                style={{ maxWidth: "620px", margin: "0 auto", position: "relative", touchAction: "pan-y" }}
+                onTouchStart={(e) => setTestimonialTouchX(e.touches[0].clientX)}
+                onTouchEnd={(e) => {
+                  if (testimonialTouchX === null) return;
+                  const diff = testimonialTouchX - e.changedTouches[0].clientX;
+                  if (diff > 40) nextSlide();
+                  else if (diff < -40) prevSlide();
+                  setTestimonialTouchX(null);
+                }}
+              >
+                <div className="testimonio-card" style={{ margin: "0 auto" }}>
+                  <div className="testimonio-header">
+                    <h3 className="testimonio-name">{current.name}</h3>
+                    <p className="testimonio-role">{current.role}</p>
+                  </div>
+                  <p className="testimonio-quote">{current.quote}</p>
+                  <div className="testimonio-capture-container">
+                    <div className="testimonio-capture-wrap" onClick={() => setSelectedImage(current.img)}>
+                      <img src={current.img} alt={current.alt} className="testimonio-capture-img" />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedImage(current.img)}
+                      className="btn-ver-captura"
+                    >
+                      🔍 Ver captura ampliada
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedImage("/testimonio_cristina.jpeg")}
-                  className="btn-ver-captura"
-                >
-                  🔍 Ver captura ampliada
-                </button>
-              </div>
-            </div>
 
-            {/* Keila */}
-            <div className="testimonio-card">
-              <div className="testimonio-header">
-                <h3 className="testimonio-name">Keila</h3>
-                <p className="testimonio-role">Participante de la mentoría</p>
-              </div>
-              <p className="testimonio-quote">
-                &ldquo;Hoy reconfirmé que es mejor hacerlo con miedo que arrepentirme por el hubiera. El escenario mental versus el real no era como lo dibujaba el miedo.&rdquo;
-              </p>
-              <div className="testimonio-capture-container">
-                <div className="testimonio-capture-wrap" onClick={() => setSelectedImage("/testimonio.jpeg")}>
-                  <img
-                    src="/testimonio.jpeg"
-                    alt="Captura testimonio Keila"
-                    className="testimonio-capture-img"
-                  />
+                <div style={{ fontSize: "0.82rem", color: "#64748b", fontWeight: "600", marginTop: "14px", letterSpacing: "0.5px" }}>
+                  ‹ Desliza hacia los lados para ver más testimonios ›
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedImage("/testimonio.jpeg")}
-                  className="btn-ver-captura"
-                >
-                  🔍 Ver captura ampliada
-                </button>
+
+                {/* Controles del carrusel */}
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "18px", marginTop: "20px" }}>
+                  <button
+                    type="button"
+                    onClick={prevSlide}
+                    aria-label="Testimonio anterior"
+                    style={{
+                      width: "42px",
+                      height: "42px",
+                      borderRadius: "50%",
+                      border: "2px solid #0a1f44",
+                      background: "#ffffff",
+                      color: "#0a1f44",
+                      fontSize: "1.4rem",
+                      fontWeight: "700",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      lineHeight: 1
+                    }}
+                  >
+                    ‹
+                  </button>
+
+                  <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                    {testimoniosList.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setActiveTestimonial(idx)}
+                        aria-label={`Ver testimonio ${idx + 1}`}
+                        style={{
+                          width: activeTestimonial === idx ? "24px" : "10px",
+                          height: "10px",
+                          borderRadius: "50px",
+                          border: "none",
+                          background: activeTestimonial === idx ? "#E91E63" : "#cbd5e1",
+                          cursor: "pointer",
+                          transition: "all 0.25s ease",
+                          padding: 0
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={nextSlide}
+                    aria-label="Siguiente testimonio"
+                    style={{
+                      width: "42px",
+                      height: "42px",
+                      borderRadius: "50%",
+                      border: "2px solid #0a1f44",
+                      background: "#ffffff",
+                      color: "#0a1f44",
+                      fontSize: "1.4rem",
+                      fontWeight: "700",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      lineHeight: 1
+                    }}
+                  >
+                    ›
+                  </button>
+                </div>
               </div>
-            </div>
-          </div>
+            );
+          })()}
 
           <div style={{ marginTop: "40px", textAlign: "center" }}>
             <a href={hotmartUrl} target="_blank" rel="noopener noreferrer" className="cta-yellow-btn">

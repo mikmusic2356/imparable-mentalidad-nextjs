@@ -454,7 +454,7 @@
     display: block !important;
     width: 100% !important;
     background: #ff9800 !important;
-    color: #ffffff !important;
+    color: #0a1f44 !important;
     font-weight: 800 !important;
     font-size: 1.08rem !important;
     padding: 18px 26px !important;
@@ -490,4 +490,45 @@
 #imparable-onboarding-root .onboarding-btn-whatsapp:hover {
     transform: translateY(-2px) !important;
     box-shadow: 0 12px 28px rgba(37, 211, 102, 0.5) !important;
+}
+
+#imparable-onboarding-root .result-container p,
+#imparable-onboarding-root .result-container div,
+#imparable-onboarding-root .result-container li {
+    line-height: 1.6 !important;
+}
+
+#imparable-onboarding-root .result-title {
+    margin-bottom: 8px !important;
+}
+
+#imparable-onboarding-root .onboarding-result-subtitle {
+    margin-top: -40px !important;
+    margin-bottom: 24px !important;
+}
+
+#imparable-onboarding-root .onboarding-slider-item {
+    padding: 14px 18px !important;
+}
+#imparable-onboarding-root .onboarding-slider-badge {
+    padding: 8px 14px !important;
+}
+
+#imparable-onboarding-root .onboarding-quote-box {
+    padding: 14px 18px !important;
+}
+
+#imparable-onboarding-root .onboarding-ticket-body {
+    padding: 24px 22px 20px 22px !important;
+}
+#imparable-onboarding-root .onboarding-ticket-stub {
+    padding: 18px 22px 20px 22px !important;
+}
+#imparable-onboarding-root .onboarding-ticket-pill {
+    padding: 6px 14px !important;
+}
+
+html, body, #imparable-onboarding-root {
+    overflow-x: hidden !important;
+    max-width: 100% !important;
 }

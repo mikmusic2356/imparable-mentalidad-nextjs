@@ -121,6 +121,8 @@ export default function Home() {
   const [stage, setStage] = useState("quiz"); // quiz, lead, loading, result
   const [highestProfile, setHighestProfile] = useState("sobrecarga");
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [touchStartX, setTouchStartX] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [leadData, setLeadData] = useState({ name: "", email: "", whatsapp: "" });
   const [hotmartUrl, setHotmartUrl] = useState("https://go.hotmart.com/C100717660P?dp=1");
@@ -241,6 +243,41 @@ export default function Home() {
       }, 3000);
 
       return () => clearTimeout(timer);
+    }
+  }, [stage]);
+
+  // Update URL query params for step-by-step & result tracking (preserving UTMs)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("paso");
+    url.searchParams.delete("resultado");
+
+    if (stage === "quiz") {
+      url.searchParams.set("paso", `pregunta-${currentStep + 1}`);
+    } else if (stage === "lead") {
+      url.searchParams.set("paso", "datos");
+    } else if (stage === "loading") {
+      url.searchParams.set("paso", "analizando");
+    } else if (stage === "result") {
+      const slugMap = {
+        sobrecarga: "sobrecarga-mental",
+        autosabotaje: "autosabotaje-invisible",
+        miedo: "paralisis-por-miedo",
+      };
+      url.searchParams.set("resultado", slugMap[highestProfile] || highestProfile);
+    }
+
+    window.history.replaceState({}, "", url.toString());
+  }, [stage, currentStep, highestProfile]);
+
+  // Automatic 2-card slider in result stage
+  useEffect(() => {
+    if (stage === "result") {
+      const sliderInterval = setInterval(() => {
+        setActiveSlide((prev) => (prev === 0 ? 1 : 0));
+      }, 4500);
+      return () => clearInterval(sliderInterval);
     }
   }, [stage]);
 
@@ -383,76 +420,158 @@ export default function Home() {
 
           {stage === "result" && (
             <div id="quiz-content">
-              <div className={`result-container ${fadeClass}`} style={{ maxWidth: "560px", margin: "0 auto" }}>
+              <div className={`result-container ${fadeClass}`} style={{ maxWidth: "540px", margin: "0 auto", paddingBottom: "40px" }}>
                 {/* 1. Encabezado */}
-                <div style={{ textAlign: "center", marginBottom: "24px" }}>
-                  <div style={{ fontSize: "0.8rem", fontWeight: "700", letterSpacing: "2px", textTransform: "uppercase", color: "rgba(255,255,255,0.7)", marginBottom: "6px" }}>
+                <div style={{ textAlign: "center", marginBottom: "40px" }}>
+                  <span style={{
+                    display: "inline-block",
+                    fontSize: "0.75rem",
+                    fontWeight: "700",
+                    letterSpacing: "1.8px",
+                    textTransform: "uppercase",
+                    color: "#f6d365",
+                    background: "rgba(246, 211, 101, 0.1)",
+                    border: "1px solid rgba(246, 211, 101, 0.35)",
+                    padding: "5px 14px",
+                    borderRadius: "50px",
+                    marginBottom: "12px"
+                  }}>
                     TU RESULTADO
-                  </div>
-                  <h2 className="result-title" style={{ color: activeProfile.accentColor, fontSize: "2.1rem", fontWeight: "900", margin: "0 0 10px 0", lineHeight: "1.15" }}>
+                  </span>
+                  <h2 className="result-title" style={{ color: activeProfile.accentColor === "#ffffff" ? "#f6d365" : activeProfile.accentColor, fontSize: "2.1rem", fontWeight: "900", margin: "0 0 6px 0", lineHeight: "1.15" }}>
                     {activeProfile.title}
                   </h2>
-                  <p style={{ fontSize: "1.05rem", color: "#ffffff", opacity: 0.92, margin: 0, lineHeight: "1.45" }}>
+                  <p className="onboarding-result-subtitle" style={{ fontSize: "1.02rem", color: "rgba(255,255,255,0.88)", margin: 0, lineHeight: "1.5" }}>
                     {activeProfile.frasePrincipal}
                   </p>
                 </div>
 
-                {/* 2. Te reconoces si... */}
-                <div style={{ textAlign: "left", marginBottom: "20px" }}>
-                  <div style={{ fontSize: "0.85rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1px", color: "rgba(255,255,255,0.75)", marginBottom: "10px" }}>
-                    Te reconoces si…
-                  </div>
-                  <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
-                    {activeProfile.senales.map((senal, idx) => (
-                      <li key={idx} style={{ display: "flex", alignItems: "flex-start", gap: "10px", fontSize: "0.98rem", color: "#ffffff", lineHeight: "1.45" }}>
-                        <span style={{ color: activeProfile.accentColor, fontWeight: "900", fontSize: "1.1rem", lineHeight: "1.3" }}>✓</span>
-                        <span>{senal}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* 3. Frase en recuadro */}
-                <div style={{
-                  textAlign: "left",
-                  background: "rgba(255,255,255,0.06)",
-                  borderLeft: `4px solid ${activeProfile.accentColor}`,
-                  borderRadius: "8px",
-                  padding: "16px 18px",
-                  marginBottom: "24px",
-                  fontSize: "0.96rem",
-                  lineHeight: "1.5",
-                  color: "#ffffff"
-                }}>
-                  {activeProfile.fraseRecuadro}
-                </div>
-
-                {/* 4. Días de la mentoría */}
-                <div style={{ marginBottom: "24px", textAlign: "left" }}>
-                  <div style={{ fontSize: "0.85rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.8px", color: "rgba(255,255,255,0.85)", marginBottom: "12px", textAlign: "center" }}>
-                    Lo trabajas en la mentoría Del Miedo a la Acción
-                  </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                    {activeProfile.tarjetas.map((t, idx) => (
-                      <div key={idx} className="onboarding-day-card">
-                        <span
-                          className="onboarding-day-badge"
-                          style={{
-                            background: activeProfile.accentColor === "#ffffff" ? "#0a1f44" : activeProfile.accentColor
-                          }}
-                        >
-                          {t.dia}
-                        </span>
-                        <span style={{ fontWeight: "700", fontSize: "0.98rem", lineHeight: "1.35" }}>
-                          {t.texto}
-                        </span>
+                {/* 2 & 3. Slider automático y deslizable de 2 tarjetas */}
+                <div
+                  style={{ marginBottom: "28px", touchAction: "pan-y" }}
+                  onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+                  onTouchEnd={(e) => {
+                    if (touchStartX === null) return;
+                    const diff = touchStartX - e.changedTouches[0].clientX;
+                    if (Math.abs(diff) > 40) {
+                      setActiveSlide((prev) => (prev === 0 ? 1 : 0));
+                    }
+                    setTouchStartX(null);
+                  }}
+                >
+                  <div style={{
+                    background: "rgba(255, 255, 255, 0.04)",
+                    border: "1px solid rgba(255, 255, 255, 0.12)",
+                    borderRadius: "16px",
+                    padding: "24px 22px",
+                    boxShadow: "0 14px 35px rgba(0, 0, 0, 0.3)",
+                    textAlign: "left",
+                    minHeight: "230px",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "center",
+                    transition: "opacity 0.35s ease"
+                  }}>
+                    {activeSlide === 0 ? (
+                      <div>
+                        <div className="onboarding-quote-box" style={{ fontSize: "0.82rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1.2px", color: "rgba(255,255,255,0.75)", marginBottom: "14px", textAlign: "center" }}>
+                          ¿TE RECONOCES EN ESTO?
+                        </div>
+                        <ul style={{ listStyle: "none", padding: 0, margin: "0 0 18px 0", display: "flex", flexDirection: "column", gap: "10px" }}>
+                          {activeProfile.senales.map((senal, idx) => (
+                            <li key={idx} style={{ display: "flex", alignItems: "flex-start", gap: "10px", fontSize: "0.96rem", color: "#ffffff", lineHeight: "1.45" }}>
+                              <span style={{ color: activeProfile.accentColor === "#ffffff" ? "#f6d365" : activeProfile.accentColor, fontWeight: "900", fontSize: "1.05rem", lineHeight: "1.3" }}>✓</span>
+                              <span>{senal}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="onboarding-quote-box" style={{
+                          background: "rgba(255, 255, 255, 0.04)",
+                          border: "1px solid rgba(255, 255, 255, 0.12)",
+                          borderLeft: `4px solid ${activeProfile.accentColor === "#ffffff" ? "#f6d365" : activeProfile.accentColor}`,
+                          borderRadius: "10px",
+                          padding: "14px 16px",
+                          fontSize: "0.93rem",
+                          lineHeight: "1.5",
+                          color: "rgba(255,255,255,0.92)"
+                        }}>
+                          {activeProfile.fraseRecuadro}
+                        </div>
                       </div>
+                    ) : (
+                      <div>
+                        <div style={{ fontSize: "0.9rem", fontWeight: "800", textTransform: "uppercase", letterSpacing: "1.2px", color: "#ffffff", marginBottom: "8px", textAlign: "center" }}>
+                          ESTO ES LO QUE TRABAJAREMOS EN LA <span style={{ color: "#f6d365" }}>MENTORÍA</span>
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", marginBottom: "18px" }}>
+                          <span style={{ height: "1px", width: "50px", background: "linear-gradient(90deg, transparent, rgba(246, 211, 101, 0.7))" }} />
+                          <span style={{ color: "#f6d365", fontSize: "0.85rem" }}>✦</span>
+                          <span style={{ height: "1px", width: "50px", background: "linear-gradient(90deg, rgba(246, 211, 101, 0.7), transparent)" }} />
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                          {activeProfile.tarjetas.map((t, idx) => (
+                            <div key={idx} className="onboarding-slider-item" style={{
+                              background: "rgba(255, 255, 255, 0.05)",
+                              border: "1px solid rgba(246, 211, 101, 0.28)",
+                              borderRadius: "12px",
+                              padding: "16px 18px",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              gap: "14px",
+                              boxShadow: "0 8px 20px rgba(0,0,0,0.25)"
+                            }}>
+                              <div className="onboarding-quote-box" style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+                                <span className="onboarding-slider-badge" style={{
+                                  background: "linear-gradient(135deg, #f6d365 0%, #c99b3b 100%)",
+                                  color: "#0a1f44",
+                                  fontWeight: "900",
+                                  fontSize: "0.8rem",
+                                  padding: "8px 14px",
+                                  borderRadius: "8px",
+                                  whiteSpace: "nowrap",
+                                  textTransform: "uppercase",
+                                  boxShadow: "0 4px 12px rgba(246, 211, 101, 0.25)"
+                                }}>
+                                  {t.dia}
+                                </span>
+                                <span className="onboarding-slider-badge" style={{ fontWeight: "700", fontSize: "0.98rem", lineHeight: "1.35", color: "#ffffff" }}>
+                                  {t.texto}
+                                </span>
+                              </div>
+                              <span style={{ color: "#f6d365", fontSize: "1rem", opacity: 0.85 }}>✦</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Indicadores del slider */}
+                  <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginTop: "12px" }}>
+                    {[0, 1].map((idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setActiveSlide(idx)}
+                        aria-label={`Ver tarjeta ${idx + 1}`}
+                        style={{
+                          width: activeSlide === idx ? "24px" : "8px",
+                          height: "8px",
+                          borderRadius: "50px",
+                          border: "none",
+                          background: activeSlide === idx ? "#f6d365" : "rgba(255,255,255,0.28)",
+                          cursor: "pointer",
+                          transition: "all 0.3s ease",
+                          padding: 0
+                        }}
+                      />
                     ))}
                   </div>
                 </div>
 
-                {/* 5. Video de Duly (DESPUÉS de las tarjetas) */}
-                <div className="video-wrapper" style={{ marginBottom: "24px" }}>
+                {/* 4. Video de Duly */}
+                <div className="video-wrapper" style={{ marginBottom: "28px", borderRadius: "16px", overflow: "hidden", border: "1px solid rgba(255, 255, 255, 0.18)" }}>
                   <video
                     ref={videoRef}
                     src="/video-onboarding.mp4"
@@ -467,7 +586,7 @@ export default function Home() {
                       top: 0,
                       left: 0,
                       objectFit: "cover",
-                      borderRadius: "12px"
+                      borderRadius: "16px"
                     }}
                     onPlay={() => setIsVideoPlaying(true)}
                     onPause={() => setIsVideoPlaying(false)}
@@ -494,39 +613,112 @@ export default function Home() {
                   )}
                 </div>
 
-                {/* 6. Oferta (tarjeta blanca, igual para los 3 perfiles) */}
-                <div className="onboarding-offer-card">
-                  <div style={{ fontSize: "1.15rem", fontWeight: "800", marginBottom: "8px", color: "#0a1f44" }}>
-                    Grupo de enero · Solo 20 cupos
-                  </div>
-                  <div style={{ fontSize: "0.9rem", color: "#444", marginBottom: "16px", lineHeight: "1.5" }}>
-                    Inicia el lunes 25 de enero · 5 días · 1 hora diaria · Acompañamiento por WhatsApp
-                  </div>
-                  <div style={{ fontSize: "1.9rem", fontWeight: "900", color: "#0a1f44", lineHeight: "1.15" }}>
-                    $158.000 COP
-                  </div>
-                  <div style={{ fontSize: "0.85rem", color: "#666", marginBottom: "16px" }}>
-                    USD 44,83 · pago único
-                  </div>
-                  <div style={{ fontSize: "0.9rem", fontWeight: "700", color: "#0a1f44", marginBottom: "6px" }}>
-                    Garantía de 21 días: si no te sirve, te devolvemos el 100 %.
-                  </div>
-                  <div style={{ fontSize: "0.86rem", color: "#e91e63", fontWeight: "700", marginBottom: "20px" }}>
-                    Inscripciones hasta el domingo 24, 11:59 p. m.
+                {/* 5. Ticket estilo entrada de cine (Oferta) */}
+                <div style={{
+                  position: "relative",
+                  background: "linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.03) 100%)",
+                  border: "1px solid rgba(246, 211, 101, 0.4)",
+                  borderRadius: "18px",
+                  textAlign: "center",
+                  boxShadow: "0 20px 50px rgba(0, 0, 0, 0.45)",
+                  marginBottom: "22px",
+                  overflow: "hidden"
+                }}>
+                  {/* Parte superior del ticket */}
+                  <div className="onboarding-ticket-body" style={{ padding: "24px 22px 20px 22px" }}>
+                    <span className="onboarding-ticket-pill" style={{
+                      display: "inline-block",
+                      fontSize: "0.75rem",
+                      fontWeight: "700",
+                      letterSpacing: "1px",
+                      textTransform: "uppercase",
+                      color: "#f6d365",
+                      background: "rgba(246, 211, 101, 0.12)",
+                      border: "1px solid rgba(246, 211, 101, 0.35)",
+                      padding: "5px 14px",
+                      borderRadius: "50px",
+                      marginBottom: "14px"
+                    }}>
+                      ✦ ACCESO EXCLUSIVO · SOLO 20 CUPOS
+                    </span>
+
+                    <div style={{ fontSize: "1.2rem", fontWeight: "800", color: "#ffffff", marginBottom: "8px" }}>
+                      Grupo de enero · Solo 20 cupos
+                    </div>
+                    <div style={{ fontSize: "0.88rem", color: "rgba(255,255,255,0.8)", marginBottom: "4px" }}>
+                      📅 Inicia el lunes 25 de enero · 5 días · 1 hora diaria
+                    </div>
+                    <div style={{ fontSize: "0.88rem", color: "rgba(255,255,255,0.8)", marginBottom: "18px" }}>
+                      💬 Acompañamiento VIP por WhatsApp
+                    </div>
+
+                    <div style={{ fontSize: "2.15rem", fontWeight: "900", color: "#ffffff", lineHeight: "1.1", marginBottom: "4px" }}>
+                      $158.000 COP
+                    </div>
+                    <div style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.65)", marginBottom: "16px" }}>
+                      $44,83 USD · pago único
+                    </div>
+
+                    <div style={{ fontSize: "0.88rem", fontWeight: "600", color: "rgba(255,255,255,0.9)", marginBottom: "4px" }}>
+                      Garantía de 21 días: si no te sirve, te devolvemos el 100%.
+                    </div>
+                    <div style={{ fontSize: "0.88rem", color: "#f6d365", fontWeight: "700" }}>
+                      Inscripciones hasta el 24 de enero
+                    </div>
                   </div>
 
-                  {/* 7. Botones */}
-                  <a 
-                    href="/mentoria"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="onboarding-btn-primary"
-                  >
-                    Quiero entrenar mi mente
-                  </a>
+                  {/* Línea de corte punteada con muescas laterales de ticket de cine */}
+                  <div style={{ position: "relative", height: "2px", borderTop: "2px dashed rgba(246, 211, 101, 0.4)", margin: "0 14px" }}>
+                    <div style={{
+                      position: "absolute",
+                      left: "-26px",
+                      top: "-13px",
+                      width: "24px",
+                      height: "24px",
+                      borderRadius: "50%",
+                      background: "#0a1428",
+                      borderRight: "1px solid rgba(246, 211, 101, 0.4)"
+                    }} />
+                    <div style={{
+                      position: "absolute",
+                      right: "-26px",
+                      top: "-13px",
+                      width: "24px",
+                      height: "24px",
+                      borderRadius: "50%",
+                      background: "#0a1428",
+                      borderLeft: "1px solid rgba(246, 211, 101, 0.4)"
+                    }} />
+                  </div>
+
+                  {/* Talón inferior del ticket */}
+                  <div className="onboarding-ticket-stub" style={{ padding: "18px 22px 20px 22px", background: "rgba(0,0,0,0.18)", borderBottomLeftRadius: "18px", borderBottomRightRadius: "18px" }}>
+                    <a 
+                      href="/mentoria"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="onboarding-btn-primary"
+                    >
+                      Quiero entrenar mi mente
+                    </a>
+                    <div style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginTop: "14px",
+                      fontSize: "0.72rem",
+                      letterSpacing: "1.5px",
+                      color: "rgba(246, 211, 101, 0.7)",
+                      fontWeight: "700"
+                    }}>
+                      <span>ADMIT ONE · MENTORÍA</span>
+                      <span>ENE 25 · 2027</span>
+                    </div>
+                  </div>
                 </div>
 
-                <div style={{ marginTop: "14px", textAlign: "center" }}>
+                {/* 7. Botón secundario WhatsApp */}
+                <div style={{ textAlign: "center" }}>
                   <a 
                     href={`https://wa.me/573171646811?text=${encodeURIComponent(`Hola Duly, soy ${leadData.name}. Hice el diagnóstico. Mi resultado fue ${activeProfile.title}. Respondí: ${answers[answers.length - 1]?.answer || ""}.`)}`}
                     target="_blank"
@@ -536,6 +728,9 @@ export default function Home() {
                     <span>💬</span>
                     <span>Tengo dudas, escríbeme por WhatsApp</span>
                   </a>
+                  <div style={{ fontSize: "0.78rem", color: "rgba(255,255,255,0.5)", marginTop: "10px" }}>
+                    Acceso seguro · Cupos limitados
+                  </div>
                 </div>
               </div>
             </div>
